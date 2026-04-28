@@ -3,11 +3,11 @@
 **Last updated:** 2026-04-28
 **Effective date:** 2026-04-28
 
-This Privacy Policy describes how **Kamoliddin S.**, an independent developer operating under the trade name **Zehnmind** ("we," "us," or "our"), collects, uses, and shares information when a licensed clinician uses the Zehn Doctor Co-pilot browser extension (the "Extension") and the associated backend services at `https://med-api.zehnmind.ai` (the "Service").
+This Privacy Policy describes how **Kamoliddin S.**, an independent software developer (the "Developer," "we," "us," or "our"), develops and licenses the **Zehn Doctor Co-pilot** browser extension (the "Extension") and the associated backend software (the "Software") that runs on hospital-operated on-premise hardware.
 
-Zehnmind is currently operated as an individual / sole-developer project, not a registered company. Hospital partnerships are entered into directly with the operator named above.
+Each contracted hospital deploys and operates its own instance of the Software on a dedicated on-premise appliance — an **NVIDIA DGX Spark** mini-PC (or equivalent local GPU host) physically located within the hospital's network. **All clinical data — audio, transcripts, SOAP notes, and patient identifiers — is processed and stored on this appliance and never leaves the hospital's premises.** The hospital is the data controller for all consultation data processed on its appliance. The Developer is a software vendor and, where the hospital separately requests remote technical support, a limited data processor acting only on the hospital's documented instructions.
 
-The Extension is intended for use **only by licensed medical professionals** at hospitals that have contracted with Zehnmind. Patients do not install or interact with the Extension directly.
+The Extension is intended for use **only by licensed medical professionals** at hospitals that have licensed the Software. Patients do not install or interact with the Extension directly.
 
 ---
 
@@ -15,100 +15,108 @@ The Extension is intended for use **only by licensed medical professionals** at 
 
 | | |
 |---|---|
-| **Operator** | Kamoliddin S., independent developer (Uzbekistan), operating as Zehnmind |
-| **Contact for privacy questions** | kamolsf8@gmail.com |
-| **Data Protection Officer** | Not appointed (Zehnmind operates below the threshold that requires a DPO; the operator above is the contact for all privacy matters) |
-| **Jurisdiction of data processing** | Primary processing in Uzbekistan (transcription, storage, ledger). Transcripts only are processed in the United States by OpenAI for clinical-text generation (see §4). |
+| **Software developer** | Kamoliddin S., independent software developer (Uzbekistan) |
+| **Operator of each instance** | The contracting hospital, on its own on-premise appliance. The hospital is the data controller for all consultations processed on that appliance. |
+| **Contact for privacy questions (Developer)** | kamolsf8@gmail.com |
+| **Where to direct patient or clinician requests** | First, to the hospital's own data-protection contact (the hospital is the data controller). The Developer will assist the hospital on request. |
+| **Data Protection Officer (Developer)** | Not appointed; the Developer operates as a sole independent contributor. The hospital may have appointed its own DPO — contact the hospital for instance-specific matters. |
+| **Jurisdiction of data processing** | At the hospital's premises, in the country in which the hospital is located. No clinical data is processed in any other country or by any cloud service provider. |
 
-## 2. What we collect
+## 2. What is collected
 
-The Extension and Service process the following categories of data:
+The Extension and the Software process the following categories of data, **all on the hospital's on-premise appliance**:
 
 ### 2.1 Account and authentication data
 - **Phone number** — collected when the clinician registers and during each SMS one-time-password (OTP) sign-in.
-- **OTP codes** — short-lived; deleted after use.
-- **Authenticated session tokens (JWT)** — stored locally in the browser's `chrome.storage.local` so the clinician stays signed in across sessions. Tokens are not transmitted to any third party.
+- **OTP codes** — short-lived; deleted from the appliance after use.
+- **Authenticated session tokens (JWT)** — stored locally in the browser's `chrome.storage.local` so the clinician stays signed in across sessions. Tokens are signed by the hospital's appliance and are not transmitted to any third party.
 - **Doctor profile** — name, room number, and a voice embedding used to identify the doctor's speaker turns within a recording.
 
 ### 2.2 Consultation data
-When a clinician records a consultation, the Extension captures and transmits:
+When a clinician records a consultation, the Extension captures and transmits the following **only to the hospital's on-premise appliance**:
 
-- **Audio of the consultation** — recorded in the browser's side panel via `MediaRecorder` and uploaded to the Service for transcription.
-- **Transcripts** — generated by an in-house speech-to-text model running on Zehnmind infrastructure.
+- **Audio of the consultation** — recorded in the browser's side panel via `MediaRecorder`.
+- **Transcripts** — generated by an in-house speech-to-text model (Whisper + PyAnnote) running on the appliance's GPU.
 - **Patient identifiers** — name and identifier as entered by the clinician at the start of the visit.
-- **Clinical structured output** — SOAP notes, ICD-10 suggestions, vitals, history, and other extracted fields generated from the transcript.
-- **Visit metadata** — timestamps, duration, mode (regular / pre-op / follow-up / consultation review / disability replacement), and processing-time telemetry.
+- **Clinical structured output** — SOAP notes, ICD-10 suggestions, vitals, history, and other extracted fields. The large-language-model step that generates these runs **locally on the DGX Spark** (or equivalent local GPU). No external LLM provider is involved in production deployments.
+- **Visit metadata** — timestamps, duration, mode (regular / pre-op / follow-up / consultation review / disability replacement), and processing-time telemetry, all retained on the appliance only.
 
 ### 2.3 Settings and preferences
-- Server URL overrides, audio quality, language, and similar preferences entered in the Extension's Settings panel.
+- Server URL, audio quality, language, and similar preferences entered in the Extension's Settings panel. Stored in `chrome.storage.local`.
 
-### 2.4 What we do **not** collect
+### 2.4 What is **not** collected
 - We do not collect browsing history.
-- We do not inject content scripts onto third-party websites.
+- The Extension does not inject content scripts onto third-party websites.
 - We do not use advertising identifiers or marketing trackers.
 - We do not collect financial information.
-- We do not collect location beyond what the hospital's network address implies.
+- We do not collect location data beyond what the hospital's network address may imply.
+- We do not transmit audio, transcripts, SOAP notes, or any clinical content to any external cloud, model provider, or analytics service.
 
-## 3. How we use the data
+## 3. How the data is used
 
-We process the data only to provide the Service:
+The hospital's on-premise appliance processes the data only to provide the Service to the hospital's clinicians:
 
 - Authenticate the clinician.
 - Transcribe audio with speaker diarization so the doctor and patient turns are separated.
-- Generate a SOAP note, suggested ICD-10 codes, and other clinical artifacts from the transcript.
-- Store finalized consultations in the hospital's central ledger for review by the hospital's authorized administrators.
-- Investigate technical errors and improve service reliability (using non-clinical telemetry such as processing time and error counts).
+- Generate a SOAP note, suggested ICD-10 codes, and other clinical artifacts from the transcript, using a locally hosted large language model.
+- Store finalized consultations in the hospital's central ledger (running on the appliance) for review by the hospital's authorized administrators.
 
-We **do not** sell, rent, or trade personal data. We do **not** use consultation content to train machine-learning models without an explicit, separately-signed agreement with the controlling hospital.
+We **do not** sell, rent, or trade personal data. Consultation content is **not** used to train any machine-learning model.
 
-## 4. Third-party processors
+## 4. Sub-processors
 
-The Service uses the following sub-processors. The list will be updated when it changes.
+Because clinical data stays on the hospital's appliance, no external sub-processor receives audio, transcripts, SOAP notes, or patient identifiers. The single external service that the on-premise Software calls is:
 
 | Sub-processor | Purpose | Data shared |
 |---|---|---|
-| **OpenAI, L.L.C.** (USA) | Generates SOAP notes, ICD-10 suggestions, and other structured clinical outputs from already-transcribed text. | Consultation **transcripts only** (no raw audio, no phone numbers, no patient identifiers beyond what appears inside the transcript). Processed under OpenAI's API data-handling policy: API inputs and outputs are not used to train OpenAI models. |
-| **Cloud infrastructure provider** | Hosts the auth-admin and inference services and the encrypted database/object storage. | All Service data, encrypted in transit and at rest. The current provider name is disclosed to contracted hospitals on written request to the email in §1. |
-| **Eskiz LLC** (Uzbekistan, `notify.eskiz.uz`) | Delivers SMS one-time-password codes to the clinician's phone for sign-in. | Phone number and the short-lived OTP code only. |
+| **Eskiz LLC** (Uzbekistan, `notify.eskiz.uz`) | Delivers SMS one-time-password codes to the clinician's phone for sign-in. | The clinician's phone number and the short-lived OTP code. **No clinical data of any kind** is sent to Eskiz. |
 
-Audio recordings are **not** sent to OpenAI or any other third party. Transcription runs entirely on Zehnmind-controlled infrastructure (Whisper + PyAnnote on Zehnmind GPU hosts).
+If a hospital prefers a different SMS provider (or, on a closed hospital network, no SMS at all and an alternative authentication method), the Software supports configuration changes; contact the Developer.
 
 ## 5. Data retention
 
-- **Audio and transcripts**: retained per the contract with the hospital that employs the clinician. Default in the absence of a specific contractual term: until the hospital deletes the consultation, or 7 years, whichever is sooner, in line with common medical-record retention practice.
+All retention happens on the hospital's appliance and is governed by the hospital's own retention policy. In the absence of a specific contractual term:
+
+- **Audio and transcripts**: retained until the hospital deletes the consultation, or for 7 years, whichever is sooner, in line with common medical-record retention practice.
 - **OTP codes**: deleted immediately after use or after expiry (≤10 minutes).
 - **JWTs**: live only as long as the issued expiry; clearable by the user at any time via the Extension's sign-out flow or by clearing browser storage.
-- **Logs**: rolling 30-day retention for technical/error logs.
+- **Logs**: rolling 30-day retention for technical/error logs on the appliance.
 
 ## 6. Data sharing and disclosure
 
-We share data only:
+The Software, by design, does not share clinical data with anyone outside the hospital's appliance. Specifically:
 
-1. With the hospital that employs the clinician (the data controller for that consultation).
-2. With the sub-processors listed in §4, under contractual confidentiality and data-protection terms.
-3. When required by law, court order, or to protect against fraud or imminent harm.
+1. The hospital, as data controller, decides who within the hospital may access consultations.
+2. The Developer receives consultation data **only** if the hospital separately requests on-site or remote technical support and explicitly grants temporary access; in that case, the Developer acts as a limited data processor on the hospital's instructions.
+3. The only outbound network call from the appliance for personal data is to the SMS provider in §4, and only to deliver login codes.
+4. Disclosures required by law, court order, or to protect against fraud or imminent harm are made by the hospital, not by the Developer.
 
 ## 7. Security
 
-- All transport is TLS 1.2+.
-- Data is encrypted at rest in our database and object storage.
-- Access to production systems requires multi-factor authentication and is limited to authorized engineering staff under audit logging.
-- We follow the principle of least privilege and review access periodically.
+The on-premise model means the security perimeter is the hospital's network and physical premises. The Software contributes:
 
-No system is perfectly secure. If we discover a breach affecting personal data, we will notify affected hospitals without undue delay, in line with applicable law.
+- TLS 1.2+ for all transport between the Extension and the appliance.
+- Encryption of the appliance's database and object storage at rest.
+- Access controls based on signed JWTs issued by the appliance itself.
+- The principle of least privilege for service accounts on the appliance.
+- Regular security updates published by the Developer for the hospital to apply.
+
+The hospital is responsible for physical security of the appliance, network controls (firewalling, VPN, segmentation), backup, and access management for hospital staff.
+
+If the Developer becomes aware of a vulnerability in the Software that could affect personal data, the Developer will notify all contracted hospitals without undue delay so the hospitals can apply mitigations and, if applicable, notify their supervisory authorities.
 
 ## 8. Your rights
 
 Depending on the jurisdiction in which the consultation occurred, the clinician and the patient may have rights to:
 
-- Access the data we hold about them.
+- Access the data the hospital holds about them.
 - Request correction of inaccurate data.
 - Request deletion (subject to medical-records retention obligations).
 - Restrict or object to certain processing.
 - Receive a portable copy.
 - Lodge a complaint with a supervisory authority.
 
-Requests should be sent to the email in §1. Patient-side requests should be directed first to the treating hospital (the data controller for that consultation); we will support the hospital in fulfilling them.
+Because the data lives on the hospital's appliance, requests should be directed **first to the hospital that treated the patient or employs the clinician** (it is the data controller). The Developer will assist the hospital in fulfilling such requests on the hospital's instruction.
 
 ## 9. Children
 
@@ -116,7 +124,7 @@ The Extension is not directed to children. Patients who are minors are recorded 
 
 ## 10. International transfers
 
-If consultation data is processed outside the country in which the consultation occurred — specifically, transcripts sent to OpenAI in the United States — we rely on OpenAI's published Data Processing Addendum and Standard Contractual Clauses (or equivalent transfer-protection mechanism) for that transfer. The operator named in §1 will work with contracting hospitals to add additional safeguards on request, including the option to disable the OpenAI-backed steps and run an on-premise LLM (the Service supports an OpenAI-compatible local provider).
+There are no international transfers of clinical data. All consultation audio, transcripts, SOAP notes, and patient identifiers are processed and stored on the hospital's on-premise appliance, in the country in which the hospital is located. The only outbound flow is the SMS one-time-password code delivered via Eskiz LLC (§4), which contains the clinician's phone number and a short-lived numeric code — never any clinical content.
 
 ## 11. Changes to this policy
 
@@ -124,7 +132,9 @@ We may update this Privacy Policy. The "Last updated" date at the top will refle
 
 ## 12. Contact
 
-For privacy questions, data-subject requests, or breach reports:
+For privacy questions about the Software itself, or to report a suspected vulnerability, contact the Developer:
 
 - Email: kamolsf8@gmail.com
-- Postal address: available on written request to the email above (the operator works as an individual and does not maintain a published office address).
+- Postal address: available on written request to the email above (the Developer works as an individual and does not maintain a published office address).
+
+For privacy questions about a specific consultation, your medical record, or any patient-side request: please contact the hospital that treated you. The Developer cannot access a hospital's appliance without that hospital's explicit, contemporaneous authorization.
