@@ -1,7 +1,7 @@
 # Privacy Policy — Zehn Doctor Co-pilot
 
-**Last updated:** 2026-04-28
-**Effective date:** 2026-04-28
+**Last updated:** 2026-05-01
+**Effective date:** 2026-05-01
 
 This Privacy Policy describes how **Kamoliddin S.**, an independent software developer (the "Developer," "we," "us," or "our"), collects, uses, and shares information when a licensed clinician uses the **Zehn Doctor Co-pilot** browser extension (the "Extension") and the central cloud service at `https://med-api.zehnmind.ai`, with an admin dashboard at `https://med.zehnmind.ai` (together, the "Service").
 
@@ -46,11 +46,22 @@ When a clinician finalizes a consultation, the following is uploaded to the clou
 
 ### 2.4 What we do **not** collect
 - We do not collect browsing history.
-- The Extension does not inject content scripts onto third-party websites.
+- The Extension does not inject content scripts onto general third-party websites. The single, narrowly scoped exception is the hospital information system at `https://mis.dmed.uz`, described in §2.5.
 - We do not use advertising identifiers or marketing trackers.
 - We do not collect financial information.
 - We do not collect location data beyond what the hospital's network address may imply.
 - We do **not** send consultation content to any external large-language-model provider, analytics service, or marketing service.
+
+### 2.5 Integration with the hospital information system (MIS)
+
+The Extension provides an opt-in, gesture-driven integration with one specific website — `https://mis.dmed.uz` (the "MIS"), the medical information system used by the contracting hospital. No other website is read from or written to by the Extension.
+
+The integration consists of two actions, each triggered **only** by an explicit click on a button inside the Extension's side panel:
+
+- **"Import from MIS"** — When the clinician highlights text on the open MIS page and then clicks this button, the Extension reads the current text selection (`window.getSelection()`) from the active MIS tab and copies it into the side panel's chief-complaint field. Nothing is read from the MIS page until that click happens, and only the text the clinician has already highlighted is read.
+- **"Insert into MIS"** — After a consultation is finalized, the clinician may click this button while focused on a text field on the MIS page. The Extension then writes the finalized SOAP note into that focused field (`document.activeElement`) and dispatches a standard `input`/`change` event so the MIS form recognizes the new value. Nothing is written to the MIS page until that click happens.
+
+Both actions are **manual, one-shot, and limited to `https://mis.dmed.uz`**. The Extension does not run any background script on MIS pages, does not observe MIS navigation, does not read fields the clinician has not selected, and does not write to fields the clinician has not focused. Data read from MIS into the Extension is treated identically to data the clinician typed by hand (see §2.2 and §3). Data written from the Extension into MIS becomes part of the hospital's MIS record and is governed by the hospital's own systems and policies from that moment on.
 
 ## 3. How we use the data
 
